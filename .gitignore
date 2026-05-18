@@ -1,0 +1,21 @@
+# Environment files (keep .env.example tracked)
+.env
+.env.*
+!.env.example
+
+# Runtime data
+output/
+data/
+huggingface/
+
+# Sample / test PDFs
+*.pdf
+
+# IDE / editor / OS cruft
+.vscode/
+.idea/
+.DS_Store
+
+# Logs
+*.log
+logs/

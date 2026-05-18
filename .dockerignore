@@ -1,0 +1,25 @@
+# Version control
+.git
+.gitignore
+
+# IDE / editor / OS cruft
+.vscode
+.idea
+.DS_Store
+
+# Logs
+*.log
+logs/
+
+# Environment files (never bake secrets into the image)
+.env
+.env.*
+
+# Runtime data — provided via volumes at runtime, not build context
+output/
+data/
+huggingface/
+
+# Docs / legal — not needed inside the image
+README.md
+LICENSE

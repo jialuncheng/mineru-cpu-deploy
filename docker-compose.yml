@@ -1,0 +1,60 @@
+# Compose v2 — MinerU 3.1.6 CPU-only service.
+# `docker compose up -d` builds and runs the parsing API on the host loopback.
+
+services:
+  mineru:
+    # Build the image from the Dockerfile in this directory.
+    build: .
+    # Tagged image name (version-pinned to match the MinerU release).
+    image: mineru-cpu:3.1.6
+    container_name: mineru
+    # Auto-restart unless explicitly stopped (survives host reboot / crash).
+    restart: unless-stopped
+
+    # Bind ONLY to host loopback — the API is not exposed to the network.
+    # Other containers reach it via the shared `mineru-net` network instead.
+    ports:
+      - "127.0.0.1:8000:8000"
+
+    volumes:
+      # Persistent HF model cache so weights download only once (~3.2GB).
+      - mineru-models:/data/huggingface
+      # Parse output, shared with other containers (e.g. mad-professor).
+      - mineru-output:/data/output
+
+    deploy:
+      resources:
+        limits:
+          # Leave 1 vCPU + headroom for the host on an n1-standard-4 (4 vCPU).
+          cpus: "3.0"
+          memory: 10G
+        reservations:
+          # Soft guarantee so the scheduler keeps memory available.
+          memory: 2G
+
+    # Healthy once the FastAPI docs endpoint responds. start_period gives the
+    # service time to boot before failures count against it.
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/docs"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+
+    # Cap log growth: 3 rotated files of 10MB each.
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+# Named volumes (managed by Docker; survive container recreation).
+volumes:
+  mineru-models:
+  mineru-output:
+
+# Give the default network a stable name so other compose projects can
+# attach to it as an external network.
+networks:
+  default:
+    name: mineru-net
