@@ -16,7 +16,7 @@ Docker Desktop on macOS 跑的是 Linux VM，**容器內無法使用 Metal/MPS �
 ## Quick start
 
 ```bash
-git clone https://github.com/baronz/mineru-cpu-deploy.git
+git clone https://github.com/jialuncheng/mineru-cpu-deploy.git
 cd mineru-cpu-deploy
 
 # 建置並背景啟動
